@@ -23,12 +23,15 @@ export class StudentService {
 
   async findAll(): Promise<Student[]> {
     return this.studentRepo.find({
-      relations: ['profile', 'course','assignment'],
+      relations: ['profile', 'courses','assignments'],
     }); //returns all the students
   }
 
   async findOne(id: string): Promise<Student> {
-    const student = await this.studentRepo.findOneBy({ id});
+    const student = await this.studentRepo.findOne({
+      where: { id},
+      relations: ['profile', 'courses', 'assignments'],
+     });
 
     if (!student){
       throw new NotFoundException(`Student with ID ${id} not found`)
@@ -49,8 +52,13 @@ export class StudentService {
     return this.studentRepo.save(student);
   }
 
-  async remove(id: string ): Promise<string> {
-    this.studentRepo.delete({id});
-    return "Student deleted successfully";
+  async remove(id: string ): Promise<{message:string}> {
+    const student = await this.findOne(id);
+
+    await this.studentRepo.softDelete(id);
+
+    return {
+      message: 'Student soft deleted succesfully',
+    };
   }
 }

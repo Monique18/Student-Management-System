@@ -9,58 +9,81 @@ function Enrollments() {
   const [courseIds, setCourseIds] = useState([]);
 
   const loadData = async () => {
-    const studentRes = await api.get("/student");
-    const courseRes = await api.get("/course");
+    try {
+      const studentRes = await api.get("/student");
+      const courseRes = await api.get("/course");
 
-    setStudents(studentRes.data);
-    setCourses(courseRes.data);
+      setStudents(studentRes.data);
+      setCourses(courseRes.data);
+    } catch (error) {
+      console.error("Failed to load enrollments data:", error);
+      alert("Failed to load students or courses.");
+    }
   };
 
   useEffect(() => {
     loadData();
   }, []);
 
-  const handleCourseSelect = (e) => {
-    const selectedIds = Array.from(
-      e.target.selectedOptions,
-      (option) => option.value
-    );
-
-    setCourseIds(selectedIds);
-  };
-
-   const handleStudentChange = (e) => {
+  const handleStudentChange = (e) => {
     const selectedStudentId = e.target.value;
     setStudentId(selectedStudentId);
 
-    const selectedStudent = students.find((s) => s.id === selectedStudentId);
+    const selectedStudent = students.find(
+      (student) => student.id === selectedStudentId
+    );
 
-    if (selectedStudent?.courses) {
+    if (selectedStudent?.courses?.length) {
       setCourseIds(selectedStudent.courses.map((course) => course.id));
     } else {
       setCourseIds([]);
     }
   };
 
+  const handleCourseSelect = (e) => {
+    const selectedCourseIds = Array.from(
+      e.target.selectedOptions,
+      (option) => option.value
+    );
+
+    setCourseIds(selectedCourseIds);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!studentId) {
-      alert("Please select a student");
+      alert("Please select a student.");
       return;
     }
 
-    if (!window.confirm("Update this student's course enrollments?")) return;
+    if (courseIds.length === 0) {
+      alert("Please select at least one course.");
+      return;
+    }
 
-    await api.patch(`/student/${studentId}`, {
-      courseIds,
-    });
+    if (!window.confirm("Enroll this student in the selected course(s)?")) {
+      return;
+    }
 
-     alert("Enrollment updated successfully");
+    try {
+      await api.patch(`/course/enroll/${studentId}`, {
+        courseIds,
+      });
 
-    setStudentId("");
-    setCourseIds([]);
-    loadData();
+      alert("Student enrolled successfully.");
+
+      setStudentId("");
+      setCourseIds([]);
+      loadData();
+    } catch (error) {
+      console.error("Failed to enroll student:", error);
+
+      const message =
+        error.response?.data?.message || "Failed to enroll student.";
+
+      alert(message);
+    }
   };
 
   return (
@@ -70,6 +93,7 @@ function Enrollments() {
       <form className="form" onSubmit={handleSubmit}>
         <select value={studentId} onChange={handleStudentChange}>
           <option value="">Select student</option>
+
           {students.map((student) => (
             <option key={student.id} value={student.id}>
               {student.name} - {student.email}
@@ -88,13 +112,18 @@ function Enrollments() {
         <button type="submit">Save Enrollment</button>
       </form>
 
-       <div className="cards">
+      <p className="helper-text">
+        Hold Ctrl on Windows while clicking to select multiple courses.
+      </p>
+
+      <div className="cards">
         {students.map((student) => (
           <div className="card" key={student.id}>
             <h3>{student.name}</h3>
             <p>{student.email}</p>
 
             <strong>Enrolled Courses:</strong>
+
             {student.courses?.length ? (
               <ul>
                 {student.courses.map((course) => (
@@ -103,8 +132,7 @@ function Enrollments() {
                   </li>
                 ))}
               </ul>
-
-               ) : (
+            ) : (
               <p>No courses enrolled</p>
             )}
           </div>
@@ -115,4 +143,3 @@ function Enrollments() {
 }
 
 export default Enrollments;
-

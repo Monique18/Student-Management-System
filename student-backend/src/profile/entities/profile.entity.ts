@@ -1,7 +1,7 @@
-import { Student } from "src/student/entities/student.entity";
-import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Student } from "../../student/entities/student.entity";
+import { Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
-@Entity()
+@Entity('profiles')
 export class Profile {
     @PrimaryGeneratedColumn("uuid")
     id!:string;
@@ -18,6 +18,12 @@ export class Profile {
     })
     @JoinColumn()
     student!: Student;
+
+    @CreateDateColumn()
+    createdAt!:Date;
+
+    @UpdateDateColumn()
+    updatedAt!:Date;
 
 
 }

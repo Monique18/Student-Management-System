@@ -7,16 +7,18 @@ import { MyConfigModule } from './config/config.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProfileModule } from './profile/profile.module';
 import { CourseModule } from './course/course.module';
+import { UserModule } from './user/user.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [StudentModule,AssignmentModule, MyConfigModule, ProfileModule,CourseModule,
+  imports: [StudentModule,AssignmentModule, MyConfigModule, ProfileModule,CourseModule,UserModule,AuthModule,
     TypeOrmModule.forRoot({
       type: 'mysql',
       host: process.env.DB_HOST || 'localhost',
       port: Number(process.env.DB_PORT) || 3306,
       username: process.env.DB_USERNAME || 'root',
       password: process.env.DB_PASSWORD || 'Mp726957395!',
-      database: process.env.DATABASE || 'studentSystem_db',
+      database: process.env.DB_NAME || 'studentSystem_db',
       synchronize: false,
       autoLoadEntities: true,
 
@@ -25,6 +27,8 @@ import { CourseModule } from './course/course.module';
     CourseModule,
     StudentModule,
     AssignmentModule,
+    UserModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

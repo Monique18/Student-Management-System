@@ -1,8 +1,9 @@
-import { Profile } from "src/profile/entities/profile.entity";
-import { Course } from "src/course/entities/course.entity";
-import { Assignment } from "src/assignment/entities/assignment.entity";
+import { Profile } from "../../profile/entities/profile.entity";
+import { Course } from "../../course/entities/course.entity";
+import { Assignment } from "../../assignment/entities/assignment.entity";
 import { Column, Entity, OneToOne,
-    OneToMany, ManyToMany, PrimaryGeneratedColumn } from "typeorm";
+     ManyToMany, PrimaryGeneratedColumn, DeleteDateColumn, CreateDateColumn, UpdateDateColumn, 
+     JoinTable} from "typeorm";
 
 @Entity('students')  //table on the database
 export class Student {
@@ -21,12 +22,33 @@ export class Student {
     })
     profile!: Profile;
 
-    @OneToMany(() => Course, (course) => course.student,{
-        cascade: true,
+    @ManyToMany(() => Course, (course) => course.students)
+    @JoinTable({
+        name: 'student_courses',
+        joinColumn: {
+            name: 'studentId',
+            referencedColumnName: 'id',
+        },
+        inverseJoinColumn: {
+            name: 'courseId',
+            referencedColumnName: 'id'
+        },
+      
     })
-    course!: Course[];
+    courses!: Course[];
 
-    @ManyToMany(() => Assignment, (assignment)=> assignment.student)
-    assignment!: Assignment[];
+    @ManyToMany(() => Assignment, (assignment)=> assignment.students)
+    assignments!: Assignment[];
+
+    //creating timestamps
+    @CreateDateColumn()
+    createdAt!: Date;
+
+    @UpdateDateColumn()
+    updatedAt!:Date;
+
+    //adding a deletedAt column in the student table
+    @DeleteDateColumn({nullable: true})
+    deletedAt?: Date;
 
 }
